@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian PM — Software Project Management Simulator ($1M Budget + Gemini AI)</title>
+  <meta name="description" content="Interactive step-by-step software project management simulation with a $1,000,000 budget tracker, role selection, phase-gate checks, and Gemini API communication." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2316181d'/><text x='16' y='21' text-anchor='middle' fill='%23f9f9f7' font-family='monospace' font-weight='700' font-size='13'>PM</text></svg>" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">PM</div>
+        <div>
+          <div class="brand-title">Meridian PM Simulator</div>
+          <div class="brand-subtitle" id="header-context">Software Lifecycle &amp; $1,000,000 Budget Governance</div>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button id="btn-api-modal" class="status-pill" type="button" title="Configure Google Gemini API">
+          <span class="status-dot offline" id="api-status-dot"></span>
+          <span id="api-status-text">Gemini API: Not Configured</span>
+        </button>
+        <button id="btn-export-top" class="btn btn-secondary btn-sm hidden" type="button">Export Report</button>
+        <button id="btn-reset-top" class="btn btn-ghost btn-sm hidden" type="button">New Simulation</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 1: SETUP ==================== -->
+    <section id="view-setup" class="setup-shell" aria-label="Simulation Setup">
+      <div class="setup-hero">
+        <h1>Run a $1,000,000 software project from charter to launch.</h1>
+        <p>
+          Choose your role on the delivery team while Gemini AI takes the counterpart role. Progress through six
+          real-world software management phases with live Earned Value budget tracking, phase-gate compliance checks,
+          and dynamic stakeholder communication.
+        </p>
+      </div>
+
+      <!-- Step 1: Role Selection -->
+      <div class="setup-card">
+        <div class="section-label">
+          <div>
+            <div class="section-step">Step 01 / Role Assignment</div>
+            <h2 class="section-heading">Choose your role — Gemini takes the other side</h2>
+          </div>
+        </div>
+        <div class="role-grid" id="role-grid" role="radiogroup" aria-label="Choose your project role">
+          <button type="button" class="role-option selected" data-role="pm" id="role-opt-pm">
+            <span class="role-tag">You: Project Manager</span>
+            <h3>Project Manager (PM)</h3>
+            <p>
+              Own the charter, WBS, $1M cost baseline, risk register, and phase gates. Balance scope requests against
+              timeline and budget discipline.
+            </p>
+            <div class="role-pairing">
+              Gemini AI plays: <strong>Executive Sponsor &amp; Tech Stakeholders</strong>
+            </div>
+          </button>
+
+          <button type="button" class="role-option" data-role="sponsor" id="role-opt-sponsor">
+            <span class="role-tag">You: Executive Sponsor</span>
+            <h3>Executive Sponsor / Product Owner</h3>
+            <p>
+              Fund the $1M initiative, set business outcomes, approve change requests, challenge weak estimates, and
+              hold the PM accountable at every gate.
+            </p>
+            <div class="role-pairing">
+              Gemini AI plays: <strong>Senior Project Manager</strong>
+            </div>
+          </button>
+
+          <button type="button" class="role-option" data-role="techlead" id="role-opt-techlead">
+            <span class="role-tag">You: Technical Lead</span>
+            <h3>Technical Lead / Eng Manager</h3>
+            <p>
+              Own architecture, effort estimation, cloud cost efficiency, security quality, and technical debt while
+              negotiating trade-offs with leadership.
+            </p>
+            <div class="role-pairing">
+              Gemini AI plays: <strong>Project Manager &amp; Business Sponsor</strong>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Project Scenario & Gemini API -->
+      <div class="two-col-grid">
+        <div class="setup-card">
+          <div>
+            <div class="section-step">Step 02 / Project Brief</div>
+            <h2 class="section-heading">Select software initiative</h2>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="select-scenario">Initiative Template</label>
+            <select id="select-scenario" class="select">
+              <option value="fintech">Enterprise Payments &amp; Ledger Modernization (24 Weeks)</option>
+              <option value="healthcare">HIPAA Patient Portal &amp; EHR Integration (24 Weeks)</option>
+              <option value="erp">Cloud ERP &amp; Supply Chain Analytics Platform (24 Weeks)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="input-project-name">Custom Project Title (Optional)</label>
+            <input id="input-project-name" class="input" type="text" placeholder="e.g. Project Horizon — Core Billing Rewrite" />
+            <span class="field-hint" id="scenario-summary-hint">
+              Modernize legacy batch payments into an event-driven ISO 20022 platform with zero downtime cutover.
+            </span>
+          </div>
+        </div>
+
+        <div class="setup-card">
+          <div>
+            <div class="section-step">Step 03 / Gemini API Communication</div>
+            <h2 class="section-heading">Connect Google Gemini</h2>
+          </div>
+          <div id="setup-server-key-banner" class="inline-alert success hidden">
+            Server-side <code>GEMINI_API_KEY</code> detected via <code>/api/gemini</code>. Ready for live AI communication.
+          </div>
+          <div class="field-group" id="setup-apikey-group">
+            <label class="field-label" for="setup-api-key">Gemini API Key</label>
+            <input id="setup-api-key" class="input mono" type="password" autocomplete="off" placeholder="AIzaSy... (from aistudio.google.com/apikey)" />
+            <span class="field-hint">
+              Stored locally in your browser session only and sent directly to Google's Gemini API (or local proxy).
+            </span>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="setup-model">Gemini Model</label>
+            <select id="setup-model" class="select mono">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended — Fast &amp; Free Tier)</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Reasoning)</option>
+              <option value="gemini-4-hydrogen">gemini-4-hydrogen (Gemini 4 General)</option>
+              <option value="gemini-4-neon">gemini-4-neon (Gemini 4 Engineering)</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <button id="btn-test-gemini-setup" class="btn btn-secondary btn-sm" type="button">Test Gemini Connection</button>
+            <span id="setup-test-status" class="field-hint"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Initial $1,000,000 Budget Baseline -->
+      <div class="setup-card">
+        <div class="section-label">
+          <div>
+            <div class="section-step">Step 04 / $1,000,000 Cost Baseline</div>
+            <h2 class="section-heading">Allocate your $1,000,000 authorized project budget</h2>
+            <p class="section-desc">
+              Best practice reserves 10–15% for Contingency / Management Reserve to absorb scope or technical surprises.
+            </p>
+          </div>
+          <button id="btn-reset-alloc" class="btn btn-ghost btn-sm" type="button">Reset Recommended Split</button>
+        </div>
+
+        <div class="allocation-grid">
+          <div class="alloc-item">
+            <label for="alloc-eng">Engineering &amp; Dev</label>
+            <input id="alloc-eng" class="input" type="number" step="10000" min="0" max="1000000" value="460000" />
+            <span class="alloc-pct" id="pct-eng">46%</span>
+          </div>
+          <div class="alloc-item">
+            <label for="alloc-arch">Cloud &amp; Architecture</label>
+            <input id="alloc-arch" class="input" type="number" step="10000" min="0" max="1000000" value="150000" />
+            <span class="alloc-pct" id="pct-arch">15%</span>
+          </div>
+          <div class="alloc-item">
+            <label for="alloc-qa">QA, Security &amp; UAT</label>
+            <input id="alloc-qa" class="input" type="number" step="10000" min="0" max="1000000" value="140000" />
+            <span class="alloc-pct" id="pct-qa">14%</span>
+          </div>
+          <div class="alloc-item">
+            <label for="alloc-pm">Design, Product &amp; PM</label>
+            <input id="alloc-pm" class="input" type="number" step="10000" min="0" max="1000000" value="130000" />
+            <span class="alloc-pct" id="pct-pm">13%</span>
+          </div>
+          <div class="alloc-item">
+            <label for="alloc-reserve">Contingency Reserve</label>
+            <input id="alloc-reserve" class="input" type="number" step="10000" min="0" max="1000000" value="120000" />
+            <span class="alloc-pct" id="pct-reserve">12%</span>
+          </div>
+        </div>
+
+        <div class="alloc-footer">
+          <div>
+            <span class="field-hint">Total Allocated: </span>
+            <span id="alloc-total-display" class="alloc-total valid">$1,000,000 / $1,000,000</span>
+            <span id="alloc-warning-text" class="field-hint" style="margin-left:10px;"></span>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="btn-start-offline" class="btn btn-secondary" type="button">Launch in Offline Preview</button>
+            <button id="btn-start-sim" class="btn btn-primary" type="button">Start Simulation with Gemini AI</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ACTIVE SIMULATION ==================== -->
+    <section id="view-workspace" class="hidden" aria-label="Simulation Workspace">
+      <!-- 6-Phase Stepper -->
+      <nav class="phase-rail" aria-label="Software Project Management Phases">
+        <div class="phase-rail-list" id="phase-rail-list"></div>
+      </nav>
+
+      <div class="workspace-grid">
+        <!-- Left Column: Current Phase, Decisions & Gemini Communication -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="phase-meta-row">
+                <span class="tag tag-accent mono" id="phase-code-tag">PHASE 01 / 06</span>
+                <span class="tag mono" id="phase-week-tag">Weeks 1–3</span>
+                <span class="tag" id="phase-role-tag">You: PM ↔ AI: Sponsor</span>
+              </div>
+              <h1 id="phase-title" style="font-size:21px;">Initiation &amp; Project Charter</h1>
+              <p id="phase-objective" class="section-desc" style="margin-top:4px;"></p>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div class="budget-remaining-label">Phase Planned Budget</div>
+              <div class="mono" style="font-size:15px; font-weight:700;" id="phase-planned-budget">$80,000</div>
+            </div>
+          </div>
+
+          <div class="panel-body">
+            <!-- Structured Phase Decision -->
+            <div class="dilemma-box" id="dilemma-container">
+              <div class="dilemma-header">
+                <div class="dilemma-title" id="dilemma-title">Key Phase Decision</div>
+                <span class="tag" id="dilemma-status-tag">Action Required</span>
+              </div>
+              <p class="section-desc" id="dilemma-prompt"></p>
+              <div class="decision-list" id="decision-list"></div>
+            </div>
+
+            <!-- Live Gemini Role-Play Conversation -->
+            <div class="chat-section">
+              <div class="chat-header-bar">
+                <div>
+                  <h2 style="font-size:15px;" id="chat-heading">Stakeholder Communication (Gemini API)</h2>
+                  <p class="field-hint" id="chat-subheading">Communicate in your chosen role to resolve issues, justify trade-offs, and satisfy phase criteria.</p>
+                </div>
+                <span class="tag mono" id="chat-mode-tag">Gemini Live</span>
+              </div>
+
+              <div class="chat-feed" id="chat-feed" aria-live="polite"></div>
+
+              <div class="quick-prompts" id="quick-prompts"></div>
+
+              <form id="chat-form" class="chat-composer">
+                <textarea
+                  id="chat-input"
+                  class="textarea"
+                  rows="2"
+                  placeholder="Write your response in role (e.g., propose scope boundary, explain cost variance, negotiate timeline)..."
+                ></textarea>
+                <button id="btn-send-chat" class="btn btn-dark" type="submit">Send</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Phase Gate Audit & Advancement -->
+          <div class="gate-bar">
+            <div class="gate-summary">
+              <strong id="gate-status-heading">Phase Gate Verification Required</strong>
+              <span id="gate-status-sub">Complete the phase decision and discuss with your counterpart, then run the Gate Check.</span>
+            </div>
+            <div class="gate-actions">
+              <button id="btn-run-gate" class="btn btn-secondary" type="button">Run Phase Gate Check</button>
+              <button id="btn-next-phase" class="btn btn-primary" type="button" disabled>Advance to Next Phase →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: $1,000,000 Budget Tracker + Process Checks -->
+        <aside class="panel" aria-label="Budget Tracker and Governance Checks">
+          <div class="sidebar-tabs" role="tablist">
+            <button id="tab-budget" class="tab-btn active" type="button" role="tab" aria-selected="true">$1M Budget Tracker</button>
+            <button id="tab-checks" class="tab-btn" type="button" role="tab" aria-selected="false">Process Checks &amp; Health</button>
+          </div>
+
+          <!-- Tab 1: Budget Tracker -->
+          <div id="pane-budget" class="panel-body">
+            <div class="budget-hero">
+              <div class="budget-figures">
+                <div>
+                  <div class="budget-remaining-label">Remaining Budget</div>
+                  <div class="budget-big" id="budget-remaining">$1,000,000</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="budget-remaining-label">Spent of $1,000,000</div>
+                  <div class="mono" style="font-size:15px; font-weight:700;" id="budget-spent">$0 (0.0%)</div>
+                </div>
+              </div>
+
+              <div class="progress-track" aria-label="Budget utilization bar">
+                <div class="progress-fill" id="budget-progress-bar" style="width:0%"></div>
+              </div>
+
+              <div id="budget-alert-box" class="inline-alert warning hidden"></div>
+
+              <div class="evm-grid">
+                <div class="evm-cell">
+                  <span class="evm-label">CPI (Cost Eff.)</span>
+                  <span class="evm-val good" id="evm-cpi">1.00</span>
+                </div>
+                <div class="evm-cell">
+                  <span class="evm-label">SPI (Schedule)</span>
+                  <span class="evm-val good" id="evm-spi">1.00</span>
+                </div>
+                <div class="evm-cell">
+                  <span class="evm-label">Cost Variance</span>
+                  <span class="evm-val good" id="evm-cv">$0</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <h3 style="font-size:13px;">Budget Envelopes</h3>
+                <button id="btn-open-reallocate" class="btn btn-ghost btn-sm" type="button">Transfer Reserve</button>
+              </div>
+              <div class="envelope-list" id="envelope-list"></div>
+            </div>
+
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <h3 style="font-size:13px;">Cost Ledger</h3>
+                <span class="field-hint mono" id="ledger-count">0 entries</span>
+              </div>
+              <div class="ledger-list" id="ledger-list">
+                <div class="field-hint">No expenses recorded yet. Phase costs and decisions will appear here.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Process Checks & Health -->
+          <div id="pane-checks" class="panel-body hidden">
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <h3 style="font-size:13px;">Current Phase Process Checks</h3>
+                <span class="tag mono" id="checks-progress-tag">0 / 4 Passed</span>
+              </div>
+              <div class="check-list" id="phase-check-list"></div>
+            </div>
+
+            <div>
+              <h3 style="font-size:13px; margin-bottom:10px;">Project Health Indicators</h3>
+              <div class="health-grid" id="health-grid"></div>
+            </div>
+
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <h3 style="font-size:13px;">Active Risk Register</h3>
+                <span class="field-hint mono" id="risk-count">0 risks</span>
+              </div>
+              <div class="risk-list" id="risk-list"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: PROJECT CLOSURE ==================== -->
+    <section id="view-closure" class="closure-shell hidden" aria-label="Project Closure Scorecard">
+      <div class="score-banner">
+        <div>
+          <span class="tag" style="background:rgba(255,255,255,0.14); color:#fff; margin-bottom:10px;">Simulation Complete — Project Closed</span>
+          <h1 id="closure-title" style="color:#fff; font-size:26px;">Executive Post-Mortem &amp; Governance Audit</h1>
+          <p id="closure-subtitle" style="color:rgba(255,255,255,0.78); margin-top:6px; max-width:640px;"></p>
+        </div>
+        <div style="display:flex; align-items:center; gap:16px;">
+          <div style="text-align:right;">
+            <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; opacity:0.7;">PM Mastery Grade</div>
+            <div class="mono" style="font-size:14px; font-weight:600;" id="closure-score-num">0 / 100</div>
+          </div>
+          <div class="grade-circle" id="closure-grade">A</div>
+        </div>
+      </div>
+
+      <div class="summary-stats" id="closure-stats"></div>
+
+      <div class="two-col-grid">
+        <div class="setup-card">
+          <h2 class="section-heading">Phase-by-Phase Gate Audit Trail</h2>
+          <div class="check-list" id="closure-gate-list"></div>
+        </div>
+        <div class="setup-card">
+          <h2 class="section-heading">Final Budget Reconciliation ($1,000,000)</h2>
+          <div class="envelope-list" id="closure-budget-list"></div>
+          <div class="inline-alert info" id="closure-debrief-box"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:12px; flex-wrap:wrap;">
+        <button id="btn-closure-export" class="btn btn-secondary" type="button">Download Post-Mortem (.md)</button>
+        <button id="btn-closure-restart" class="btn btn-primary" type="button">Start New Simulation (Switch Role)</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: GEMINI API SETTINGS ==================== -->
+  <div id="modal-api" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-api-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-api-title" style="font-size:16px;">Google Gemini API Configuration</h2>
+        <button id="btn-close-api" class="btn btn-ghost btn-sm" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="modal-server-key-note" class="inline-alert success hidden">
+          A server-side <code>GEMINI_API_KEY</code> is configured on this server. You can use it directly without entering a key here, or override it below.
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="modal-api-key">Gemini API Key</label>
+          <input id="modal-api-key" class="input mono" type="password" autocomplete="off" placeholder="AIzaSy..." />
+          <span class="field-hint">Get a key from Google AI Studio (aistudio.google.com/apikey).</span>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="modal-model">Model</label>
+          <select id="modal-model" class="select mono">
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
+            <option value="gemini-4-neon">gemini-4-neon</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="modal-custom-model">Or Custom Model ID (Optional)</label>
+          <input id="modal-custom-model" class="input mono" type="text" placeholder="e.g. gemini-2.5-flash-lite" />
+        </div>
+        <div id="modal-api-feedback" class="inline-alert info hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-clear-api" class="btn btn-ghost btn-sm" type="button">Clear Key</button>
+        <button id="btn-test-api-modal" class="btn btn-secondary btn-sm" type="button">Test Connection</button>
+        <button id="btn-save-api" class="btn btn-primary btn-sm" type="button">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TRANSFER RESERVE ==================== -->
+  <div id="modal-reallocate" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-realloc-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-realloc-title" style="font-size:16px;">Reallocate Contingency Reserve</h2>
+        <button id="btn-close-realloc" class="btn btn-ghost btn-sm" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="section-desc">
+          Move funds from your Contingency Reserve into an active cost envelope to prevent category overruns while keeping total authorized funding at $1,000,000.
+        </p>
+        <div class="field-group">
+          <label class="field-label" for="realloc-target">Target Cost Envelope</label>
+          <select id="realloc-target" class="select">
+            <option value="eng">Engineering &amp; Development</option>
+            <option value="arch">Cloud &amp; Architecture</option>
+            <option value="qa">QA, Security &amp; UAT</option>
+            <option value="pm">Design, Product &amp; PM</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="realloc-amount">Transfer Amount (USD)</label>
+          <input id="realloc-amount" class="input mono" type="number" step="5000" min="5000" value="25000" />
+          <span class="field-hint" id="realloc-available-hint">Available Reserve: $120,000</span>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="realloc-reason">Change Control Justification</label>
+          <input id="realloc-reason" class="input" type="text" placeholder="e.g. Approved CR-02 for additional security penetration testing" />
+        </div>
+        <div id="realloc-error" class="inline-alert danger hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-realloc" class="btn btn-secondary btn-sm" type="button">Cancel</button>
+        <button id="btn-confirm-realloc" class="btn btn-primary btn-sm" type="button">Approve Transfer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

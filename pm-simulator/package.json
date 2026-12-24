@@ -1,0 +1,12 @@
+{
+  "name": "software-pm-simulator",
+  "version": "1.0.0",
+  "description": "Interactive Software Project Management Simulation with $1,000,000 Budget Tracker, Role Selection, Phase-Gate Checks, and Gemini API Communication",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
